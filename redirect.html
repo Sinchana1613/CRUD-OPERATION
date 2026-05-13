@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Staff Management - Chandana Groups</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+body{
+    background:#f3f4f6;
+    font-family:'Segoe UI', sans-serif;
+}
+
+/* Navbar */
+.navbar{
+    background:#1f1a9c;
+}
+
+.navbar-brand{
+    font-weight:bold;
+    color:white !important;
+}
+
+/* Main Section */
+.main-section{
+    background:#1f1a9c;
+    margin:20px auto;
+    border-radius:20px;
+    padding:30px;
+    color:white;
+    box-shadow:0px 10px 25px rgba(0,0,0,0.2);
+}
+
+/* Dashboard Cards */
+.dashboard-card{
+    background:#ffffff;
+    color:black;
+    border-radius:18px;
+    padding:20px;
+    box-shadow:0px 6px 15px rgba(0,0,0,0.15);
+    transition:all 0.3s ease;
+    cursor:pointer;
+    height:100%;
+}
+
+.dashboard-card:hover{
+    transform:translateY(-5px);
+}
+
+.feature-icon{
+    font-size:30px;
+    margin-bottom:8px;
+}
+
+/* Form & Table Section */
+.form-section{
+    background:white;
+    color:black;
+    border-radius:15px;
+    padding:20px;
+    margin-top:25px;
+    box-shadow:0px 6px 15px rgba(0,0,0,0.15);
+}
+
+/* Responsive Table */
+.table-responsive{
+    overflow-x:auto;
+}
+
+/* Update Button Style */
+.update-mode{
+    background-color:#ffc107 !important;
+    color:black !important;
+}
+
+/* Mobile Adjustments */
+@media(max-width:768px){
+    .main-section{
+        padding:20px;
+    }
+    h2{
+        font-size:22px;
+    }
+}
+</style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg">
+<div class="container">
+<a class="navbar-brand" href="#">Chandana Groups - Staff System</a>
+</div>
+</nav>
+
+<div class="container">
+<div class="main-section">
+
+<h2 class="text-center mb-4">Staff Management System</h2>
+
+<!-- Feature Cards -->
+<div class="row g-3 mb-4">
+
+<div class="col-6 col-md-3">
+<div class="dashboard-card text-center">
+<div class="feature-icon">👤</div>
+<h6>Staff Profile</h6>
+<p class="small">Manage details</p>
+</div>
+</div>
+
+<div class="col-6 col-md-3">
+<div class="dashboard-card text-center">
+<div class="feature-icon">🗓️</div>
+<h6>Attendance</h6>
+<p class="small">Track attendance</p>
+</div>
+</div>
+
+<div class="col-6 col-md-3">
+<div class="dashboard-card text-center">
+<div class="feature-icon">💰</div>
+<h6>Payroll</h6>
+<p class="small">Salary records</p>
+</div>
+</div>
+
+<div class="col-6 col-md-3">
+<div class="dashboard-card text-center">
+<div class="feature-icon">📅</div>
+<h6>Leave</h6>
+<p class="small">Manage leave</p>
+</div>
+</div>
+
+</div>
+
+<!-- Staff Form -->
+<div class="form-section">
+<h5>Add / Update Staff</h5>
+
+<form id="staffForm">
+<input type="text" id="staffName" class="form-control mb-2" placeholder="Staff Name" required>
+<input type="email" id="staffEmail" class="form-control mb-2" placeholder="Staff Email" required>
+<input type="text" id="staffPosition" class="form-control mb-3" placeholder="Position" required>
+
+<button type="submit" id="submitBtn" class="btn btn-primary w-100">
+Add Staff
+</button>
+</form>
+</div>
+
+<!-- Staff Table -->
+<div class="form-section">
+<h5 class="mt-2">Staff List</h5>
+
+<div class="table-responsive">
+<table class="table table-bordered mt-3" id="staffTable">
+<thead class="table-dark">
+<tr>
+<th>Name</th>
+<th>Email</th>
+<th>Position</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+</div>
+
+</div>
+
+</div>
+</div>
+
+<script>
+let selectedIndex = null;
+let staffData = JSON.parse(localStorage.getItem("staffData")) || [];
+
+const tableBody = document.querySelector("#staffTable tbody");
+const form = document.getElementById("staffForm");
+const submitBtn = document.getElementById("submitBtn");
+
+window.onload = function(){
+displayData();
+};
+
+form.addEventListener("submit", function(e){
+e.preventDefault();
+
+let name = document.getElementById("staffName").value;
+let email = document.getElementById("staffEmail").value;
+let position = document.getElementById("staffPosition").value;
+
+if(selectedIndex === null){
+staffData.push({name, email, position});
+}else{
+staffData[selectedIndex] = {name, email, position};
+selectedIndex = null;
+submitBtn.innerText = "Add Staff";
+submitBtn.classList.remove("update-mode");
+}
+
+localStorage.setItem("staffData", JSON.stringify(staffData));
+displayData();
+form.reset();
+});
+
+function displayData(){
+tableBody.innerHTML = "";
+
+staffData.forEach((staff, index) => {
+let row = tableBody.insertRow();
+
+row.insertCell(0).innerText = staff.name;
+row.insertCell(1).innerText = staff.email;
+row.insertCell(2).innerText = staff.position;
+
+let actionCell = row.insertCell(3);
+
+let updateBtn = document.createElement("button");
+updateBtn.innerText = "Update";
+updateBtn.className = "btn btn-warning btn-sm me-2";
+updateBtn.onclick = function(){
+document.getElementById("staffName").value = staff.name;
+document.getElementById("staffEmail").value = staff.email;
+document.getElementById("staffPosition").value = staff.position;
+
+selectedIndex = index;
+submitBtn.innerText = "Update Staff";
+submitBtn.classList.add("update-mode");
+};
+
+let deleteBtn = document.createElement("button");
+deleteBtn.innerText = "Delete";
+deleteBtn.className = "btn btn-danger btn-sm";
+deleteBtn.onclick = function(){
+staffData.splice(index, 1);
+localStorage.setItem("staffData", JSON.stringify(staffData));
+displayData();
+};
+
+actionCell.appendChild(updateBtn);
+actionCell.appendChild(deleteBtn);
+});
+}
+</script>
+
+</body>
+</html>
